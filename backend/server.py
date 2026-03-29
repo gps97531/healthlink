@@ -110,6 +110,13 @@ def get_week_dates() -> List[str]:
 
 # ============== Health Routes ==============
 
+# NOTE: /health/weekly must come BEFORE /health/{date} to avoid route matching issues
+@api_router.get("/health/weekly", response_model=List[HealthData])
+async def get_weekly_health():
+    dates = get_week_dates()
+    health_records = await db.health.find({"date": {"$in": dates}}).to_list(7)
+    return [HealthData(**h) for h in health_records]
+
 @api_router.get("/health/{date}", response_model=HealthData)
 async def get_health_by_date(date: str):
     health = await db.health.find_one({"date": date})
@@ -165,12 +172,6 @@ async def update_sleep(data: HealthUpdate):
 @api_router.post("/health/heartrate", response_model=HealthData)
 async def update_heartrate(data: HealthUpdate):
     return await save_health_data(HealthUpdate(heartRate=data.heartRate, date=data.date))
-
-@api_router.get("/health/weekly", response_model=List[HealthData])
-async def get_weekly_health():
-    dates = get_week_dates()
-    health_records = await db.health.find({"date": {"$in": dates}}).to_list(7)
-    return [HealthData(**h) for h in health_records]
 
 # ============== Social Media Routes ==============
 

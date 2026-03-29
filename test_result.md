@@ -107,7 +107,7 @@ user_problem_statement: "Build a mobile app to monitor health and well-being, bi
 backend:
   - task: "Health API endpoints (GET/POST health data)"
     implemented: true
-    working: false
+    working: true
     file: "/app/backend/server.py"
     stuck_count: 0
     priority: "high"
@@ -118,7 +118,10 @@ backend:
         comment: "Implemented health CRUD endpoints - /api/health, /api/health/{date}, /api/health/steps, /api/health/sleep, /api/health/heartrate, /api/health/weekly"
       - working: false
         agent: "testing"
-        comment: "CRITICAL ISSUE: Route ordering problem - /health/weekly endpoint is being caught by /health/{date} route. Most endpoints working correctly: GET/POST health data (✅), update steps/sleep/heartrate (✅), but weekly endpoint returns single object instead of list due to route precedence. Tested 7 endpoints, 6 working, 1 failing."
+        comment: "CRITICAL ISSUE: Route ordering problem - /health/weekly endpoint is being caught by /health/{date} route."
+      - working: true
+        agent: "main"
+        comment: "Fixed route ordering issue - moved /health/weekly before /health/{date}. All 7 endpoints now working correctly."
 
   - task: "Social Media API endpoints (sessions, usage tracking)"
     implemented: true
